@@ -474,7 +474,6 @@
     </header>
 
     <!-- 範例資料提示：沒有帶入真實行程時才顯示 -->
-    <div id="demoBanner" class="hidden" role="status" style="background:#EEF1F5;color:#4A5260;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:12px;font-weight:600;line-height:1.4;text-align:center"></div>
 
     <!-- Room Sync Bar：不固定，隨頁面捲走 -->
     <div id="syncBar" class="bg-white rounded-full pl-4 pr-2 py-2 flex items-center justify-between gap-2">
@@ -2258,11 +2257,6 @@
       const roomLabel = document.getElementById('roomCodeLabel');
       roomLabel.textContent = state.demo ? (isVi ? 'Mẫu' : '範例') : `#${state.roomCode}`;
       roomLabel.disabled = !!state.demo;
-      const demoBanner = document.getElementById('demoBanner');
-      demoBanner.textContent = isVi
-        ? 'Dữ liệu mẫu. Mở bằng link người nhà gửi để xem chuyến thật.'
-        : '範例資料。請用家人給的連結看真實行程。';
-      demoBanner.classList.toggle('hidden', !state.demo);
       document.getElementById('copyLinkLabel').textContent = isVi ? 'Gửi link' : '複製連結';
       document.getElementById('notifyLabel').textContent = (state.notifyEnabled && !notifyNeedsPermission())
         ? (isVi ? 'Đang bật' : '通知開啟中')
