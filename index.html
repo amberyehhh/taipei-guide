@@ -367,6 +367,8 @@
     html body #toastBanner { top: auto !important; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); border-radius: 16px; }
     html body #toastBanner.is-open { transform: translate(-50%, 0); }
     html body #toastBanner #toastAction { border-radius: 10px; }
+    html body.has-undo #toastBanner { bottom: var(--nav-h); width: 100%; max-width: 28rem; border-radius: 0; justify-content: space-between; padding: 6px 12px 6px 20px !important; }
+    html body.has-undo { padding-bottom: calc(var(--nav-h) + 80px); }
     /* 字卡視窗：拿掉框中框和膠囊，字級與圓角跟其他地方一致 */
     html body #flashcardModal .modal-card { border-radius: 16px !important; }
     html body #flashcardModal #modalBadge { background: none; padding: 0; font-size: .875rem; }
@@ -715,7 +717,7 @@
             ticketPhrase: {
               labelVi: 'Mua vé nhanh nhất đi Đài Bắc',
               labelZh: '買票去台北',
-              zh: '妳好，我想要買一張最快到台北的車票，謝謝！',
+              zh: '你好，我想要買一張最快到台北的車票，謝謝！',
               vi: 'Xin chào, tôi muốn mua một vé đi Đài Bắc chuyến nhanh nhất, cảm ơn!'
             },
             platformPhrase: {
@@ -805,7 +807,7 @@
             ticketPhrase: {
               labelVi: 'Mua vé nhanh nhất đi Đài Nam',
               labelZh: '買票去台南',
-              zh: '妳好，我想要買一張最快到台南的車票，謝謝！',
+              zh: '你好，我想要買一張最快到台南的車票，謝謝！',
               vi: 'Xin chào, tôi muốn mua một vé đi Đài Nam chuyến nhanh nhất, cảm ơn!'
             },
             platformPhrase: {
@@ -1304,6 +1306,9 @@
         actBtn.classList.add('hidden');
         actBtn.onclick = null;
       }
+      // 有復原鍵時停在導覽列正上方，內容底部同時加高，被擋到的按鈕可以往上捲出來
+      document.body.style.setProperty('--nav-h', document.getElementById('bottomNav').offsetHeight + 'px');
+      document.body.classList.toggle('has-undo', !!opts.action);
       banner.classList.add('is-open');
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(hideToast, opts.action ? 8000 : 2800);
@@ -1313,6 +1318,7 @@
       const banner = document.getElementById('toastBanner');
       if (!banner) return;
       banner.classList.remove('is-open');
+      document.body.classList.remove('has-undo');
       if (toastTimeout) { clearTimeout(toastTimeout); toastTimeout = null; }
     }
 
@@ -1818,6 +1824,17 @@
       replayFx(fxEl, 'fx-slide');
     }
 
+    // 只留「31/12」這種日期，前面的「Ví dụ」等字不算
+    function shortDate(text) {
+      return (/\d+\/\d+/.exec(text) || [text.split(' ')[0]])[0];
+    }
+
+    // 打卡後畫面會換成下一段，同一個位置變成別的按鈕；1 秒內的點擊多半是連按，一律不收
+    let stepDoneAt = -Infinity;
+    document.getElementById('tab-journey').addEventListener('click', e => {
+      if (performance.now() - stepDoneAt < 1000) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
     function toggleStepDone(stepId) {
       const dir = state.direction;
       const list = state.completed[dir];
@@ -1826,6 +1843,7 @@
       const stepObj = steps.find(x => x.id === stepId);
       const isVi = state.lang === 'vi';
 
+      stepDoneAt = performance.now();
       list.push(stepId);
       list.sort((a, b) => a - b);
       playChime();
@@ -2226,7 +2244,7 @@
         if (!card) return;
         const next = data.steps[i + 1], done = doneList.includes(s.id), open = openStep === s.id;
         const t = s.type === 'express' && TICKETS.find(x => x.code === s.ticketCode);
-        const how = t ? (isVi ? t.trainVi : t.trainZh) + (isVi ? ', ' : '，') + t.departTime + ' → ' + t.arriveTime + (isVi ? ', <span style="white-space:nowrap">ngày ' + t.dateVi.split(' ')[0] + '</span>' : '，<span style="white-space:nowrap">' + t.dateZh + '</span>')
+        const how = t ? (isVi ? t.trainVi : t.trainZh) + (isVi ? ', ' : '，') + t.departTime + ' → ' + t.arriveTime + (isVi ? ', <span style="white-space:nowrap">ngày ' + shortDate(t.dateVi) + '</span>' : '，<span style="white-space:nowrap">' + t.dateZh + '</span>')
           : { tra: isVi ? 'Tàu thường TRA' : '台鐵區間車', walk: isVi ? 'Đi bộ 3 phút' : '步行 3 分鐘', thsr: isVi ? 'Tàu cao tốc, 1 giờ 40' : '高鐵，1 小時 40 分', destination: isVi ? 'Điểm đến' : '抵達' }[s.type];
         const row = document.createElement('button');
         row.type = 'button';
@@ -2768,6 +2786,8 @@
     let lastXp = null;
 
     window.onload = init;
+    // 存一份在手機，沒網路也能重新打開（本機檔案開啟時不支援，略過）
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
 <script>{document.getElementById('mainContainer').appendChild(document.getElementById('syncBar'));}</script>
 </body>
