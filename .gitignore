@@ -1,3 +1,5 @@
 trip.local.json
 *.local.json
 .DS_Store
+.env
+.env.*

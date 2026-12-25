@@ -82,11 +82,11 @@ test('進度：算出目前步驟、已完成最大編號、總 XP', () => {
   assert.deepEqual(p.computeProgress(journey, { a: [1, 2], b: [] }, 'a'), { totalXp: 300, activeStepId: 2, maxDone: 2 }); // 全部完成時停在最後一步
 });
 
-console.log(`\n${n} 項全過`);
-
 test('票：前一站與英文站名是選填，會被保留並跳脫', () => {
   const t = trip();
   t.tickets[0].prevEn = '<b>Xinying</b>';
   const back = p.decodeTrip(p.encodeTrip(t));
   assert.equal(back.tickets[0].prevEn, '&lt;b&gt;Xinying&lt;/b&gt;');
 });
+
+console.log(`\n${n} 項全過`);
