@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>大改版原型</title>
+<style>
+/* 只有原型：資料是範例，不連網、不通知任何人。間距只用 4、8、16、24 */
+:root{--bg:#F1EEE8;--ink:#1B1A17;--sub:#645F57;--line:#DDD7CD;--tan:#B3A89A;--stone:#D3CBC0;--now:#0E5B45;--sos:#B3261E}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;-webkit-tap-highlight-color:transparent;height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--now);outline-offset:3px}
+.pre{background:var(--ink);display:flex;justify-content:center;gap:8px;color:#fff;font-size:14px}.pre button{min-height:44px;padding:0 16px}.pre [aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}
+.app{flex:1;min-height:0;width:100%;max-width:430px;margin:auto;padding:8px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
+header,.steps{position:relative;z-index:2}header{display:flex;justify-content:space-between;align-items:center}.trip{min-height:44px;font-weight:650;padding:0 8px}.trip:after{content:"";display:inline-block;width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 0 4px 8px}
+.sos{height:44px;padding:0 16px;border-radius:22px;background:var(--sos);color:#fff;font-weight:700}
+/* 步驟條：完成打勾、目前撐開寫名稱、未來只留數字 */
+.steps{display:flex;align-items:center;margin-top:8px;padding:0 8px}.steps u{flex:1;height:2px;background:var(--stone);min-width:4px}.steps u.done{background:var(--ink)}
+.steps button{height:44px;min-width:44px;margin:0 -6px;display:grid;place-items:center}.steps span{height:32px;min-width:32px;border-radius:16px;border:2px solid var(--tan);display:grid;place-items:center;font-size:15px;font-weight:650;color:var(--sub);white-space:nowrap}
+.steps .done span{background:var(--ink);border-color:var(--ink);color:#fff}.steps .on span{background:var(--now);border-color:var(--now);color:#fff;padding:0 14px}
+.deck{flex:1;position:relative;margin:40px 0 16px;min-height:0}
+.c{position:absolute;inset:0;border-radius:32px;background:#fff;padding:24px;display:flex;flex-direction:column;overflow:hidden;transition:transform .42s cubic-bezier(.3,1,.4,1),background .3s,opacity .3s;transform-origin:50% 0}
+.c>*{transition:opacity .2s}.c[data-d="1"]{background:var(--tan);transform:translateY(-12px) scale(.94)}.c[data-d="2"]{background:var(--stone);transform:translateY(-23px) scale(.88)}.c[data-d="3"]{opacity:0;transform:translateY(-23px) scale(.88)}
+.c:not([data-d="0"]):not([data-d="-1"])>*{opacity:0}/* 翻走的卡要整張消失，不能留在上面蓋住 SOS */
+.c[data-d="-1"]{transform:translateY(-60%) scale(.8);opacity:0;visibility:hidden;pointer-events:none;transition:transform .42s cubic-bezier(.5,0,.8,.6),opacity .3s,visibility 0s .42s}
+.k{color:var(--sub);font-weight:600}h1{font-size:min(68px,16.4vw,10vh);line-height:1.25;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}h1 small{font-size:22px;letter-spacing:0;margin-left:8px;font-weight:600}h1.st{font-size:min(108px,27vw,15vh);line-height:1.15;letter-spacing:0}
+.p{font-size:20px;font-weight:600}.art{flex:1;min-height:0;margin:16px -24px;width:calc(100% + 48px)}
+/* 大數字在上、灰色小字在下；欄位只用一條細線分開 */
+.f{display:flex;border-top:1px solid var(--line);padding-top:16px}.f div{flex:1}.f div+div{border-left:1px solid var(--line);padding-left:16px}.f b{display:block;font-size:min(34px,9vw);line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums}.f span{color:var(--sub);font-size:15px}.f.t b{font-size:19px;line-height:1.5}
+.more{min-height:52px;border-radius:26px;background:var(--bg);font-weight:650}
+.near{background:var(--now);color:#fff}.near .k,.near .f span{color:#fff}.near .f,.near .f div+div{border-color:#ffffff55}.near h1.st{font-size:min(152px,38vw,20vh)}
+.act{display:flex;gap:8px}.act button{height:60px;border-radius:30px;font-weight:650;font-size:18px;transition:transform .12s}.act button:active{transform:scale(.97)}.ask{flex:0 0 auto;padding:0 24px;background:#fff}.go{flex:1;background:var(--ink);color:#fff}
+/* 從按下的那一塊長成全螢幕 */
+.full{position:fixed;inset:0;z-index:5;background:#fff;overflow:auto}.in{max-width:430px;min-height:100%;margin:auto;padding:max(8px,env(safe-area-inset-top)) 24px 24px;display:flex;flex-direction:column}
+.x{align-self:flex-end;width:44px;height:44px;font-size:22px;margin-right:-8px}h2{font-size:30px;line-height:1.4;font-weight:650;margin-bottom:16px}
+.q{width:100%;min-height:76px;padding:8px 24px;margin-bottom:8px;border-radius:24px;background:var(--bg);font-size:20px;font-weight:650;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:16px}.q i{font-style:normal;color:var(--now);font-size:24px}
+.say{font-size:min(54px,13.2vw,8.6vh);line-height:1.35;font-weight:650;margin:auto 0;white-space:pre}.vi{color:var(--sub);margin:16px 0 24px}.again{min-height:60px;border-radius:30px;background:var(--ink);color:#fff;font-weight:650;font-size:18px}
+.band{background:var(--sos);color:#fff;position:sticky;top:0}.band div{max-width:430px;margin:auto;height:80px;padding:0 24px;display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700}.band .x{align-self:center}.help .in{min-height:calc(100% - 80px);padding-top:24px}.help .say{font-size:min(46px,11.6vw,8vh);margin:0}.help .zh{font-size:19px;margin-top:16px}.help .vi{margin-bottom:auto;padding-bottom:16px}
+ol{list-style:none;padding:0;counter-reset:n}li{counter-increment:n;display:flex;gap:16px;align-items:center;font-size:18px;font-weight:600;padding:8px 0}li:before{content:counter(n);flex:none;width:44px;font-size:40px;line-height:1.2;font-weight:650;color:var(--now);font-variant-numeric:tabular-nums}
+video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:24px;background:#000;margin:16px 0 8px}
+/* 復原暫時換掉左上角的行程名，不蓋住卡片內容 */
+.undo{background:var(--ink);color:#fff;height:44px;border-radius:22px;padding:0 24px;font-weight:650}.undo:not([hidden])+.trip{display:none}
+@media(max-width:350px){.steps{padding:0}.steps .on span{padding:0 8px;font-size:14px}.steps button{margin:0 -8px}.steps button:first-child{margin-left:0}.steps button:last-child{margin-right:0}}
+@media(max-height:700px){.deck{margin-top:28px}.c{padding:16px 24px}.art{margin-block:8px}.f{padding-top:8px}h1.st{font-size:12vh}.near h1.st{font-size:17vh}.act button{height:52px}.help .zh{font-size:17px}}
+/* 最小的手機先留字，圖收起來 */
+@media(max-height:600px){.c:not(:has(.more)) .art{display:none}.c .f{margin-top:auto}.near h1.st{font-size:17vh}}
+@media(prefers-reduced-motion:no-preference){.c[data-d="0"] .mv{animation:mv .6s .1s cubic-bezier(.2,.9,.3,1) both}.c[data-d="0"] .tk{animation:tk .9s .3s cubic-bezier(.2,.9,.3,1) both}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@keyframes mv{from{transform:translateX(-80px);opacity:0}}@keyframes tk{from{transform:translateY(-62px)}}
+</style></head><body>
+<div class="pre"><button data-l="vi">Tiếng Việt</button><button data-l="zh">中文對照</button><button data-near>模擬快到站</button></div>
+<main class="app"><header><button class="undo" hidden></button><button class="trip"></button><button class="sos">SOS</button></header><nav class="steps"></nav><div class="deck"></div><div class="act"><button class="ask"></button><button class="go"></button></div></main>
+<section class="full" role="dialog" aria-modal="true" hidden></section>
+<script>
+let zh=/zh/.test(location.hash),at=0,near=false,from,timer
+const _=(v,z)=>zh?z:v,$=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const K='#1B1A17',G='#0E5B45',T='#B3A89A',S='#E9E4DB'
+const svg=(s,h=210)=>`<svg class="art" viewBox="0 0 358 ${h}" aria-hidden="true">${s}</svg>`
+const tx=(x,y,t,s=18,c=K,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="650" fill="${c}" text-anchor="${a}">${t}</text>`
+const art={
+ ve:()=>svg(`<defs><clipPath id="k"><path d="M80 128h200v82H80z"/></clipPath></defs><rect x="94" y="0" width="170" height="146" rx="24" fill="${K}"/><rect x="112" y="18" width="134" height="76" rx="12" fill="${S}"/>${tx(179,65,'ibon',28)}<rect x="122" y="112" width="114" height="16" rx="8" fill="#000"/><g clip-path="url(#k)"><g class="tk"><rect x="130" y="120" width="98" height="76" rx="8" fill="${G}"/><path d="M144 148h70M144 166h46" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g></g>`),
+ tau:()=>svg(`<path d="M0 172H358" stroke="${S}" stroke-width="12"/><g class="mv"><path d="M-40 54H206c44 0 68 40 74 76 3 18-8 30-26 30H-40z" fill="${K}"/><path d="M206 74c24 4 40 22 48 44h-48z" fill="${S}"/><g fill="${S}"><rect x="16" y="76" width="46" height="40" rx="8"/><rect x="76" y="76" width="46" height="40" rx="8"/><rect x="136" y="76" width="46" height="40" rx="8"/></g><path d="M-40 138H279" stroke="${G}" stroke-width="10"/></g><path d="M298 104h36m-16-18 18 18-18 18" stroke="${G}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+ toa:()=>svg(`<g class="mv"><rect x="-90" y="30" width="168" height="124" rx="24" fill="${S}"/><rect x="280" y="30" width="168" height="124" rx="24" fill="${S}"/><rect x="88" y="30" width="182" height="124" rx="24" fill="${G}"/>${tx(40,110,4,52,T)}${tx(318,110,6,52,T)}${tx(146,120,5,84,'#fff')}<rect x="196" y="54" width="54" height="100" rx="8" fill="${K}"/><path d="M223 54v100" stroke="${G}" stroke-width="3"/></g><path d="M0 166H358" stroke="${K}" stroke-width="8"/><path d="M223 206v-22m-10 9 10-10 10 10" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+ di:()=>svg(`<path d="M32 90H326" stroke="${S}" stroke-width="16" stroke-linecap="round"/><path d="M32 90H252" stroke="${G}" stroke-width="16" stroke-linecap="round"/><circle cx="290" cy="90" r="6" fill="${T}"/><circle cx="326" cy="90" r="12" fill="#fff" stroke="${K}" stroke-width="7"/><circle cx="252" cy="90" r="20" fill="#fff" stroke="${G}" stroke-width="9"/>${tx(24,136,'臺南',22,K,'start')}${tx(24,158,'Tainan',15,'#645F57','start')}${tx(290,60,'板橋',18,'#645F57')}${tx(336,136,'臺北',22,K,'end')}${tx(336,158,'Taipei',15,'#645F57','end')}`,190),
+ toi:()=>svg(`<rect x="24" y="8" width="310" height="138" rx="24" fill="#fff"/>${tx(92,56,'板橋',30,'#645F57')}${tx(92,78,'Banqiao',15,'#645F57')}${tx(262,56,'臺北',34)}${tx(262,78,'Taipei',15)}<path d="M92 112H262" stroke="${S}" stroke-width="12"/><path d="M190 100l14 12-14 12" stroke="${K}" stroke-width="5" fill="none"/><circle cx="92" cy="112" r="11" fill="#fff" stroke="${T}" stroke-width="7"/><circle cx="262" cy="112" r="15" fill="${G}" stroke="${K}" stroke-width="6"/>`,154),
+ ra:()=>svg(`<rect x="60" y="8" width="238" height="92" rx="16" fill="${G}"/>${tx(162,56,'西出口',38,'#fff')}${tx(162,82,'West exit',17,'#fff')}<path d="M266 76V36m-14 14 14-14 14 14" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 210v-24h48v-24h48v-24h48v-22h70v94z" fill="${K}"/>`),
+ xong:()=>svg(`<circle cx="179" cy="100" r="84" fill="${G}"/><path class="mv" d="m138 104 30 30 56-62" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)}
+// 每一句：越南文標題、中文標題、給人看的中文、越南文意思
+const Q={lay:['Tôi muốn lấy vé tàu','我要取台鐵車票','我要取\n台鐵的車票\n請問怎麼\n操作？','Tôi muốn lấy vé tàu TRA, xin hỏi thao tác thế nào ạ?'],loi:['Máy báo lỗi','機器顯示錯誤','機器顯示\n錯誤\n可以請你\n幫我看嗎？','Máy báo lỗi, bạn có thể xem giúp tôi được không ạ?'],san:['Sân ga đi Đài Nam','往臺南的月台','請問往\n臺南的月台\n怎麼走？','Cho hỏi sân ga đi Đài Nam đi hướng nào ạ?'],nam:['Tàu này tới Đài Nam?','這班車到臺南嗎','請問這班車\n有到\n臺南站嗎？','Cho hỏi chuyến tàu này có đến ga Đài Nam không ạ?'],toa:['Toa số 5 ở đâu?','第 5 車廂在哪裡','請問\n第 5 車廂\n在哪裡？','Cho hỏi toa số 5 ở vị trí nào ạ?'],ra:['Lối ra Cửa Tây 1F','1F 西出口','請問台北車站\n1 樓西出口\n往哪邊走？','Cho hỏi lối ra Cửa Tây tầng 1 ga Đài Bắc đi hướng nào ạ?'],cua:['Tôi đang ở cửa nào?','我現在在哪個出口','我迷路了\n請問這裡是\n哪個出口？','Tôi bị lạc đường, cho hỏi tôi đang ở gần cửa ra nào ạ?']}
+const steps=()=>[
+ {n:_('Lấy vé','取票'),k:_('Mã đặt vé','訂票代碼'),b:'0000001',p:'7-ELEVEN',a:'ve',more:1,go:_('Đã lấy vé','已取票'),q:['lay','loi']},
+ {n:'TRA',k:_('Tàu thường TRA · Đi hướng Nam','區間車・南下'),b:'臺南',st:1,p:'Tainan',a:'tau',f:[[_('Quẹt thẻ EasyCard','刷悠遊卡進站'),'']],t:1,go:_('Đã lên tàu','已上車'),q:['san','nam']},
+ {n:'Tze-Chiang',k:_('Tàu Tze-Chiang số 123','自強號 123 次'),b:'09:00',p:'臺南 Tainan → 臺北 Taipei',a:'toa',f:[['5',_('Toa','車廂')],['10',_('Ghế','座位')]],go:_('Đã lên tàu','已上車'),q:['toa']},
+ {n:_('Trên tàu','車上'),k:_('Tới 臺北 Taipei','到臺北'),b:`48<small>${_('phút','分鐘')}</small>`,p:'12:30',a:'di',f:[['5',_('Toa','車廂')],['10',_('Ghế','座位')]],go:_('Đã xuống tàu','已下車'),q:['toa']},
+ {n:_('Lối ra','出口'),k:_('Ga 臺北 Taipei','臺北車站'),b:_('Cửa Tây','西出口'),p:_('Tìm cầu thang đi lên','找往上樓梯'),a:'ra',f:[[_('Đút vé giấy ra cổng','紙本票出站'),'']],t:1,go:_('Hoàn thành chuyến đi!','完成打卡'),q:['ra','cua']},
+ {n:'',k:'臺北 Taipei',b:_('Xong!','完成'),p:'',a:'xong',end:1,q:['cua']}]
+const arrive=()=>({k:_('Xuống tàu ở','在這站下車'),b:'臺北',st:1,p:'Taipei',a:'toi',t:1,f:[[_('Còn 8 phút','約 8 分鐘'),'12:30'],[_('Thấy 板橋 (Banqiao)','看到板橋'),_('thì thu dọn đồ','就收東西')]]})
+const face=s=>`<div class="k">${s.k}</div><h1${s.st?' class="st" lang="zh-Hant"':''}>${s.b}</h1><div class="p">${s.p}</div>${art[s.a]()}${s.f?`<div class="f${s.t?' t':''}">${s.f.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`:''}${s.more?`<button class="more">${_('Cách lấy vé','怎麼取票')}</button>`:''}`
+const deck=$('.deck'),full=$('.full');deck.innerHTML='<article class="c"></article>'.repeat(6);const cards=[...deck.children].reverse()
+function paint(){const s=steps();document.documentElement.lang=zh?'zh-Hant':'vi'
+ cards.forEach((c,i)=>{const d=i-at,h=face(near&&i===3?arrive():s[i]);c.dataset.d=d<0?-1:Math.min(d,3);c.inert=d!==0;c.classList.toggle('near',near&&i===3);if(c._h!==h)c.innerHTML=c._h=h})
+ $('.steps').innerHTML=s.slice(0,5).map((x,i)=>`${i?`<u class="${i<=at?'done':''}"></u>`:''}<button data-i="${i}" class="${i<at?'done':i===at?'on':''}" aria-label="${i+1}/5 ${x.n}"${i===at?' aria-current="step"':''}><span>${i<at?'✓':i===at?`${i+1}　${x.n}`:i+1}</span></button>`).join('')
+ $('.trip').textContent=_('Đi 臺北 Taipei','去臺北');$('.ask').textContent=_('Hỏi đường','問路');$('.undo').textContent=_('Hoàn tác','復原');$('.go').hidden=!!s[at].end;$('.go').textContent=s[at].go||''
+ document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='zh')===zh));$('[data-near]').setAttribute('aria-pressed',near)}
+const jump=i=>{at=i;near=false;paint()}
+$('.pre').onclick=e=>{const b=e.target;if(b.dataset.l){zh=b.dataset.l==='zh';paint()}else if('near'in b.dataset){at=3;near=!near;paint()}}
+$('.go').onclick=()=>{jump(at+1);$('.undo').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('.undo').hidden=true,4000)}
+$('.undo').onclick=()=>{jump(at-1);$('.undo').hidden=true}
+$('.steps').onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)}
+const clip=(r,k)=>`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round ${k}px)`,X=()=>`<button class="x" aria-label="${_('Đóng','關閉')}">✕</button>`
+function open(html,el,cls=''){from=el&&el.getBoundingClientRect();full.className='full '+cls;full.innerHTML=html;full.hidden=false;full.scrollTop=0;$('.app').inert=true
+ // SOS 沒有 el，所以不放大，按下就整頁看得到
+ if(from&&!calm)full.animate([{clipPath:clip(from,28)},{clipPath:'inset(0 0 0 0 round 0px)'}],{duration:320,easing:'cubic-bezier(.3,1,.4,1)'});full.querySelector('.x').focus({preventScroll:true})}
+function close(){const end=()=>{full.hidden=true;$('.app').inert=false};if(!from||calm)return end();full.animate([{clipPath:'inset(0 0 0 0 round 0px)'},{clipPath:clip(from,28)}],{duration:200,easing:'ease-in'}).onfinish=end}
+const rows=(a,h)=>`<div class="in">${X()}<h2>${h}</h2>${a}</div>`
+$('.ask').onclick=e=>open(rows(steps()[at].q.map(q=>`<button class="q" data-q="${q}">${_(Q[q][0],Q[q][1])}<i>⤢</i></button>`).join(''),_('Hỏi đường','問路')),e.currentTarget)
+$('.trip').onclick=e=>open(rows(steps().slice(0,5).map((s,i)=>`<button class="q" data-j="${i}">${i+1}　${s.n}<i>${i<at?'✓':i===at?'●':''}</i></button>`).join(''),_('Lộ trình','路線')),e.currentTarget)
+$('.sos').onclick=()=>open(`<div class="band"><div><span lang="zh-Hant">SOS 請幫幫我</span>${X()}</div></div><div class="in"><div class="say" lang="zh-Hant">我迷路了，\n請幫我聯絡家人</div><p class="zh" lang="zh-Hant">你好，不好意思打擾了！我是越南人，看不太懂中文，現在迷路了。請問你可以幫我看看這張車票或幫我聯繫家人嗎？非常謝謝你！</p><p class="vi" lang="vi">Tôi bị lạc, xin giúp tôi liên lạc người nhà</p><button class="again">${_('Nghe lại','再唸一次')}</button></div>`,null,'help')
+deck.onclick=e=>{if(e.target.closest('.more'))open(rows(`<div class="k">${_('Mã đặt vé','訂票代碼')}</div><h1>0000001</h1><video controls muted playsinline preload="none" poster="../ibon.jpg" src="../ibon.mp4"></video><ol>${[['Máy ibon → 台鐵 → Lấy vé','ibon → 台鐵 → 取票'],['Nhập số hộ chiếu + mã đặt vé, chọn "全票"','輸入護照號碼＋訂票代碼，選「全票」'],['In phiếu → 10 phút ra quầy trả NT$8','印繳費單 → 10 分鐘內到櫃台付 8 元'],['Kiểm tra số tàu, giờ, ghế','核對車次、時間、座位']].map(x=>`<li>${_(...x)}</li>`).join('')}</ol>`,_('Cách lấy vé','怎麼取票')),cards[at])}
+full.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){const q=Q[b.dataset.q];open(`<div class="in">${X()}<div class="say" lang="zh-Hant">${q[2]}</div><p class="vi" lang="vi">${q[3]}</p><button class="again">${_('Nghe lại','再唸一次')}</button></div>`,b)}else if(b.dataset.j){jump(+b.dataset.j);close()}else if(b.className==='x')close()}
+onkeydown=e=>{if(e.key==='Escape'&&!full.hidden)close()}
+paint()
+</script></body></html>
