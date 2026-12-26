@@ -1,0 +1,6 @@
+import { createRequire } from 'module'; import { pathToFileURL } from 'url'; import { readFileSync } from 'fs';
+export const { chromium } = createRequire(import.meta.url)('playwright');
+export const url=new URL('index.html',import.meta.url).href, out=(process.env.SHOTS||'/tmp')+'/i_';
+export let bad=0; export const fail=m=>{bad++;console.log('問題',m)}; export const ok=(c,m)=>{if(!c)fail(m)};
+export const page=async(b,w,h,id,route)=>{const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:w===390?2:1});const p=await c.newPage();await p.route(/^https?:/,route||(r=>{fail(id+' 對外連線 '+r.request().url());r.abort()}));p.on('pageerror',e=>fail(id+' '+e.message));return p};
+export const sheet=async(b,f,name,cols,w=300)=>{const p=await b.newPage({viewport:{width:cols*(w+24)+24,height:600},deviceScaleFactor:1.2});await p.setContent(`<body style="margin:0;padding:24px;background:#cfcfcb;font:600 19px PingFang TC;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:24px">${f.map(([t,x])=>`<div><p style="margin:0 0 10px">${t}</p><img style="width:100%;border-radius:28px;display:block" src="data:image/png;base64,${readFileSync(out+x).toString('base64')}"></div>`).join('')}`);await p.screenshot({path:out+name,fullPage:true})};

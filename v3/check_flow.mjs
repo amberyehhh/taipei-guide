@@ -1,0 +1,47 @@
+import {chromium,url,out,ok,fail,page,bad} from './lib.mjs'; import {readFileSync} from 'fs';
+const b=await chromium.launch(),T=t=>p=>p.evaluate(t);
+const live=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const jobs={
+ async 內容(){ // 線上版每一句字卡都要找得到
+  const c=await b.newContext(),p=await c.newPage();await p.route(/^https?:/,r=>r.abort());await p.goto(new URL('../index.html',import.meta.url).href);const old=await p.evaluate(()=>getCurrentFlashcards().map(x=>x.zh+x.vi+x.labelVi));
+  const n=await page(b,390,844,'內容');await n.goto(url);const now=await n.evaluate(()=>allLines().map(x=>x.zh+x.vi+x.labelVi));ok(old.length===now.length&&old.every(x=>now.includes(x)),`字卡 ${old.length}/${now.length}`);console.log('線上版字卡',old.length,'句，墨熊版',now.length,'句');
+  ok(await n.evaluate(()=>document.documentElement.lang)==='vi','預設越南文');await c.close();await n.context().close()},
+ async 範例流程(){const p=await page(b,390,844,'範例');await p.goto(url);await p.click('#more');await p.click('[data-v=zh]');await p.click('#menu [data-shut]');
+  await p.click('.code');await p.waitForTimeout(300);ok(/複製/.test(await p.textContent('#toastText')),'複製提示');
+  await p.click('[data-do=pick]');ok(await p.textContent('.code')==='0000002','換第二張');await p.waitForTimeout(100);await p.click('#undo');ok(await p.textContent('.code')==='0000001','取票復原');await p.click('[data-do=pick]');await p.evaluate(()=>{ticketNo=0;paint();shush()});ok(await p.textContent('#big')==='已取票','標記取票');await p.waitForTimeout(800);await p.screenshot({path:out+'got.png'});await p.evaluate(()=>{ticketNo=1;paint()});await p.click('[data-do=pick]');
+  ok(await p.evaluate('st.i')===1,'取完到下一步');await p.waitForTimeout(1050);
+  await p.click('[data-do=done]');ok(await p.evaluate('st.i')===2,'打卡下一步');await p.click('#undo');ok(await p.evaluate('st.i===1&&!cur().isDone()'),'復原');
+  await p.waitForTimeout(1050);await p.dblclick('[data-do=done]');ok(await p.evaluate('st.i')===2,'連按只算一次');await p.waitForTimeout(1050);await p.click('[data-do=done]');await p.waitForTimeout(1050);
+  ok(await p.evaluate('st.i')===3&&/48/.test(await p.textContent('#big')),'車上倒數');await p.click('[data-do=alarm]');await p.evaluate(()=>shush());await p.waitForTimeout(800);await p.screenshot({path:out+'guard.png'});
+  await p.click('[data-i="4"]');ok(await p.evaluate('!!armed'),'翻頁後提醒還在');await p.click('#more');await p.evaluate(()=>{skew+=40;tick()});ok(await p.evaluate('!!ring&&st.i===3&&!document.querySelector("dialog[open]")'),'翻頁時也會響');await p.mouse.click(195,300);ok(await p.evaluate('!ring'),'碰一下停');ok(/板橋/.test(await p.textContent('#line')),'板橋提示');await p.evaluate(()=>shush());await p.waitForTimeout(800);await p.screenshot({path:out+'soon.png'});
+  await p.evaluate(()=>{skew+=20;tick()});ok(await p.textContent('#big')==='看車上螢幕'&&!/到了/.test(await p.innerText('body')),'過時');await p.waitForTimeout(800);await p.screenshot({path:out+'late.png'});
+  await p.click('[data-i="4"]');await p.click('[data-do=done]');await p.waitForTimeout(3200);ok(await p.textContent('#big')==='全部完成！','完成');ok(await p.evaluate(()=>{const t=document.querySelector('#toast').getBoundingClientRect();return ['#big','.main','#sos'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.bottom<=t.top||r.top>=t.bottom})}),'提示蓋到字或按鈕');await p.screenshot({path:out+'done.png'});
+  await p.click('#undo');ok(await p.evaluate('!cur().isDone()'),'完成後復原');await p.waitForTimeout(1050);await p.click('[data-do=done]');await p.waitForTimeout(1050);await p.reload();ok(await p.textContent('#big')==='全部完成！','重開記得');await p.click('[data-do=back]');ok(await p.evaluate('st.dir+st.i')==='back1','回程接下一步');
+  await p.click('#more');await p.click('[data-v=out]');await p.click('[data-m=restart]');ok(await p.evaluate('Object.keys(st.done).length')===0,'重新開始');await p.click('#undo');ok(await p.evaluate('Object.keys(st.done).length')===3,'重新開始可復原');
+  await p.click('#more');await p.click('[data-v=hsr]');await p.click('#menu [data-shut]');ok(await p.evaluate('st.mode+st.i')==='hsr0','換高鐵');for(let i=0;i<3;i++){await p.waitForTimeout(1050);await p.click('[data-do=done]')}
+  ok(await p.evaluate('st.i')===3&&/100/.test(await p.textContent('#big')),'高鐵上車開始倒數');await p.evaluate(()=>{skew+=30;tick()});ok(/70/.test(await p.textContent('#big')),'高鐵倒數 30 分');await p.waitForTimeout(1050);await p.click('[data-i="0"]');await p.click('[data-i="3"]');ok(/70/.test(await p.textContent('#big')),'翻頁回來時間沒歸零');await p.click('[data-do=timer]');ok(/100/.test(await p.textContent('#big')),'重新倒數');
+  await p.click('[data-do=ask]');await p.click('[data-scene="3"]');await p.click('#cardList [data-card="0"]');ok(await p.isVisible('#talk'),'清單開字卡');await p.click('#talk [data-shut]');ok(await p.isVisible('#cards'),'回清單');await p.context().close()},
+ async 兩支手機(){ // 假的通知服務：只在測試裡，沒有連到外面
+  const box=[];let on=true,n=0;const srv=async r=>{const q=r.request(),u=q.url();if(!u.startsWith('https://ntfy.sh/taipei-quest-')){fail('連到別處 '+u);return r.abort()}if(!on)return r.abort();const room=/quest-(\d+)/.exec(u)[1];
+   if(q.method()==='POST'){box.push({id:'m'+ ++n,event:'message',time:Math.ceil(Date.now()/1000),message:q.postData(),room});return r.fulfill({body:'{}',headers:{'access-control-allow-origin':'*'}})}
+   const l=box.filter(m=>m.room===room);if(u.includes('/sse'))return r.fulfill({contentType:'text/event-stream',headers:{'access-control-allow-origin':'*'},body:'retry: 300\n\n'+l.map(m=>`data: ${JSON.stringify(m)}\n\n`).join('')});return r.fulfill({headers:{'access-control-allow-origin':'*'},body:l.map(m=>JSON.stringify(m)).join('\n')})};
+  const a=await page(b,390,844,'弟弟',srv),f=await page(b,390,844,'家人',srv);await a.goto(url);
+  const hash=await a.evaluate(()=>encodeTrip({room:'999999',tickets:DEMO_TRIP.tickets.map((t,i)=>({...t,code:'999999'+i,dateZh:i?'1/3（日）':'12/31（四）',dateVi:i?'3/1 · CN':'31/12 · Thứ 5',trainZh:'自強號 777 次',trainVi:'Tàu <b>777</b>',seatZh:'9 車 9 號',seatVi:'Toa 9 · Ghế 9'}))}));
+  await a.goto('about:blank');await a.goto(url+'?k=1#d='+hash);await f.goto(url+'#d='+hash);
+  ok(await a.evaluate('!demo&&kid&&room==="999999"'),'帶入車票');ok(/9999990/.test(await a.textContent('.code')),'真代碼');ok(await a.evaluate(()=>!document.querySelector('#line b')),'車票文字有跳脫');
+  await a.click('#more');ok(!await a.$('[data-m=notify]')&&!await a.$('[data-m=share]'),'弟弟看不到通知設定');await a.click('#menu [data-shut]');
+  await f.click('#more');await f.click('[data-m=notify]');ok(await f.evaluate('st.notify'),'家人開通知');await f.waitForTimeout(600);await f.evaluate(()=>{shush();_h=st.lang});await f.click('[data-v=zh]');await f.screenshot({path:out+'family.png'});await f.click('#menu [data-shut]');
+  await a.click('[data-i="1"]');await a.click('[data-do=done]');await f.waitForFunction(()=>st.done['永康 ➔ 臺南'],null,{timeout:8000});ok(/永康/.test(await f.textContent('#toastText')),'家人收到');await f.waitForTimeout(300);await f.screenshot({path:out+'recv.png'});
+  await a.click('#undo');await f.waitForFunction(()=>!st.done['永康 ➔ 臺南'],null,{timeout:8000});
+  on=false;await a.waitForTimeout(1100);await a.click('[data-do=done]');await a.waitForTimeout(400);ok(await a.evaluate('getOutbox().length')===1,'斷線先留著');on=true;await a.evaluate(()=>dispatchEvent(new Event('online')));await f.waitForFunction(()=>st.done['永康 ➔ 臺南'],null,{timeout:8000});ok(await a.evaluate('getOutbox().length')===0,'補送');
+  await a.click('#sos');await f.waitForFunction(()=>/SOS/.test(document.querySelector('#toastText').textContent),null,{timeout:8000});await a.click('#talk [data-shut]');
+  await a.click('#more');await a.click('[data-m=restart]');await f.waitForFunction(()=>!st.done['永康 ➔ 臺南'],null,{timeout:8000});await a.waitForTimeout(500);await a.reload();await a.waitForTimeout(600);ok(await a.evaluate('Object.keys(st.done).length')===0,'重置後不會被舊訊息蓋回');
+  await a.goto('about:blank');await a.goto(url);ok(await a.evaluate('!demo&&kid'),'不帶連結也記得');ok(await a.evaluate('location.hash.length')>50,'網址帶著行程');
+  // 真時間：前一天、當天開車前、車上、過時
+  const at=async s=>{await a.evaluate(t=>{skew=(Date.parse(t)-Date.now())/6e4;tick();paint()},s);return [await a.textContent('#big'),await a.$$eval('[data-do]',x=>x.map(e=>e.dataset.do).join())]};await a.click('[data-i="3"]');
+  let r=await at('2026-12-30T11:42:00+08:00');ok(r[0]==='12:30'&&!/alarm/.test(r[1]),'前一天 '+r);r=await at('2026-12-31T08:00:00+08:00');ok(r[0]==='12:30'&&/alarm/.test(r[1]),'開車前 '+r);r=await at('2026-12-31T11:42:01+08:00');ok(/48/.test(r[0]),'車上 '+r);r=await at('2026-12-31T12:31:00+08:00');ok(/màn hình/.test(r[0]),'過時 '+r);
+  await f.click('#more');await f.fill('#room','12');await f.click('#roomForm button');ok(/6/.test(await f.textContent('#roomErr')),'房號錯誤');await f.fill('#room','888888');await f.click('#roomForm button');ok(await f.evaluate('room')==='888888','換房號');
+  await f.evaluate(()=>{window._c='';copy=async t=>(_c=t,true)});await f.click('#more');await f.click('[data-m=share]');await f.waitForTimeout(100);ok(await f.evaluate(()=>document.querySelector('#toast').matches(':popover-open')),'開著選單時提示被蓋住');await f.screenshot({path:out+'toast_menu.png'});const u=new URL(await f.evaluate('_c'));ok(u.searchParams.get('k')==='1'&&u.searchParams.get('room')==='888888'&&u.hash.length>50,'分享連結');
+  await a.context().close();await f.context().close()},
+};
+await Promise.all(Object.entries(jobs).map(([k,j])=>j().catch(e=>fail(k+' '+e.message.slice(0,400)))));await b.close();console.log('功能問題',bad);
