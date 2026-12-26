@@ -12,14 +12,14 @@
 
 ## 版本紀錄
 
-| v1（線上版） | v2 | v3 |
-|---|---|---|
-| ![v1 車票頁](docs/version-v1.png) | ![v2 取票步驟](docs/version-v2.png) | ![v3 問路面板](docs/version-v3.png) |
-| 2026-12-14 | 2026-12-26 | 2026-12-26 |
+| v1（線上版） | v2 | v3 | v4 |
+| --- | --- | --- | --- |
+| ![v1 車票頁](docs/version-v1.png) | ![v2 取票步驟](docs/version-v2.png) | ![v3 問路面板](docs/version-v3.png) | ![v4 墨綠版](docs/version-v4.png) |
+| 2026-12-14 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
 
-| v3.1 | v3.2 | v4 |
-|---|---|---|
-| ![v3.1 墨綠版](docs/version-v3.1.png) | ![v3.2 霧霾藍版](docs/version-v3.2.png) | ![v4 霧灰純白版](docs/version-v4.png) |
+| v5 | v6 | v7 |
+| --- | --- | --- |
+| ![v5 霧霾藍版](docs/version-v5.png) | ![v6 霧灰純白版](docs/version-v6.png) | ![v7 場景版](docs/version-v7.png) |
 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
 
 **v1**：路線、車票、問路卡分成三個分頁，SOS 獨立一個按鈕。
@@ -28,13 +28,15 @@
 
 **[v3](https://github.com/amberyehhh/taipei-guide/tree/v3.0/v3)**：步驟和文字與 v2 相同。問路改成從底部升起的半透明面板，點外面就關；按下打卡鈕會變成 ✓，飛到完成的那一步。
 
-**[v3.1](https://github.com/amberyehhh/taipei-guide/tree/v3.1/v3.1)**：版面從零重畫。每一步是一張卡，只放一個大字和一張圖，例如 `4 [5] 6` 標出要上的車廂。問路時，點哪一句，那一句就放大成整頁。
+**[v4](https://github.com/amberyehhh/taipei-guide/tree/v4.0/v4)**：版面從零重畫。每一步是一張卡，只放一個大字和一張圖，例如 `4 [5] 6` 標出要上的車廂。問路時，點哪一句，那一句就放大成整頁。
 
-**[v3.2](https://github.com/amberyehhh/taipei-guide/tree/v3.2/v3.2)**：功能和圖解沿用 v3.1。墨綠看起來刺眼，改成霧霾藍和象牙白，並加入小黑貓。
+**[v5](https://github.com/amberyehhh/taipei-guide/tree/v5.0/v5)**：功能和圖解沿用 v4。墨綠看起來刺眼，改成霧霾藍和象牙白，並加入小黑貓。
 
-**[v4](https://github.com/amberyehhh/taipei-guide/tree/v4.0/v4)**：v3.2 的小方框還是太多，所以拿掉外框和底色，改用大字和細線分隔。黑貓只留在「取票」和「快到站」兩張卡。
+**[v6](https://github.com/amberyehhh/taipei-guide/tree/v6.0/v6)**：v5 的小方框還是太多，所以拿掉外框和底色，改用大字和細線分隔。黑貓只留在「取票」和「快到站」兩張卡。
 
-v2 起的版本都還沒上線，也還沒在實體手機上測試。v3.1、v3.2、v4 是用範例資料做的畫面原型。以下各節說明的是 v1。
+**[v7](https://github.com/amberyehhh/taipei-guide/tree/v7.0/v7)**：v6 每張卡空白太多，換步驟也要等約 1.3 秒。改成上半部放 3D 黑貓場景，下半部集中放這一步的資訊，按鈕位置固定，約 0.3 秒換完。
+
+v2 起的版本都還沒上線，也還沒在實體手機上測試。v4 到 v7 是用範例資料做的畫面原型。以下各節說明的是 v1。
 
 ## 背景
 
