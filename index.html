@@ -485,7 +485,7 @@
     html body #bottomNav button span { display: block; font-size: inherit; line-height: 1.5; white-space: nowrap; }
     html body #bottomNav button[aria-current="page"] { background: #fff !important; color: #111; font-weight: 700; box-shadow: 0 2px 8px rgba(17, 17, 17, .1) !important; }
     html body #bottomNav svg { display: none; }
-    html body #toastBanner, html body.has-undo #toastBanner { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    html body #toastBanner, html body.has-undo #toastBanner { bottom: calc(72px + env(safe-area-inset-bottom)); }
     html body.has-undo #toastBanner { width: calc(100% - 24px); max-width: 26rem; border-radius: 22px; }
     /* 主按鈕：純白、細框；同一頁只有一顆 */
     html body #mainContainer #cardsContainer .tl-body > button.w-full.min-h-12:not(:disabled), html body #mainContainer #cardsContainer .tl-body.tl-thsr > button.w-full.min-h-12:not(:disabled) { border-radius: 28px !important; min-height: 56px; background: #fff !important; color: #111 !important; font-weight: 700; box-shadow: var(--lift) !important; }
@@ -533,7 +533,7 @@
     /* 行程面板 */
     /* ==== 草72 定案・第 2 階段：路線頁一次一步，上面場景、下面票卡 ==== */
     #goalLine, #tripName { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); display: block !important; }
-    body[data-tab="journey"] #mainContainer { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(84px + max(10px, env(safe-area-inset-bottom))) !important; }
+    body[data-tab="journey"] #mainContainer { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(72px + max(10px, env(safe-area-inset-bottom))) !important; }
     html body[data-tab="journey"] { padding-bottom: 0 !important; margin-bottom: 0 !important; }
     html body #mainContainer #tab-journey:not(.hidden) { flex: 1; display: flex; flex-direction: column; margin: 0 !important; }
     #scene { position: relative; flex: 1 1 0; --dip: 44px; min-height: 132px; margin: 0 -16px calc(-26px - var(--dip)) !important; /* 場景墊到玻璃票卡底下，才透得出東西 */ overflow: hidden; container-type: size; }
@@ -636,11 +636,14 @@
     html body #syncSheet *::before { content: none !important; }
     html body #syncSheet #resetBtn { min-height: 48px; border-radius: 24px; text-align: center; text-decoration: none; font-size: 1rem; }
     /* 取票教學抽屜 */
-    #helpSheet { width: 100%; max-width: 28rem; max-height: 88vh; margin: auto auto 0; padding: 20px 24px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 34px 34px 0 0; background: #fff; color: #111; overscroll-behavior: contain; }
+    #helpSheet { width: 100%; max-width: 28rem; max-height: 88vh; max-height: 92dvh; margin: auto auto 0; padding: 14px 24px 0; overflow: hidden; border: 0; border-radius: 34px 34px 0 0; background: #fff; color: #111; overscroll-behavior: contain; }
     #helpSheet::backdrop, #syncSheet::backdrop { background: rgba(17, 17, 17, .16); } html body #roomModal { background: rgba(17, 17, 17, .16); } /* 遮罩太深，玻璃會變灰 */
-    #helpSheet .hh { display: flex; align-items: center; justify-content: space-between; gap: 12px; } #helpSheet h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
+    #helpSheet[open] { display: flex; flex-direction: column; } #helpSheet .hb { min-height: 0; margin: 0 -24px; padding: 0 24px max(20px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; } /* 標題和關閉鈕固定，只捲內容；高度用 dvh，iOS 工具列在時才不會頂出畫面 */
+    #helpSheet .hh { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; } #helpSheet h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
     #helpSheet .hh button { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 24px; background: var(--bgc); } #helpSheet .hh svg { width: 22px; height: 22px; }
-    #helpSheet ol { margin: 12px 0 16px; padding: 0; list-style: none; } #helpSheet li { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--hairline); font-size: 1.125rem; font-weight: 600; line-height: 1.55; } #helpSheet li b { flex: none; width: 1em; font-weight: 800; }
+    #helpSheet ol { margin: 8px 0 12px; padding: 0; list-style: none; } #helpSheet li { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--hairline); font-size: 1.0625rem; font-weight: 600; line-height: 1.5; } #helpSheet li b { flex: none; width: 1em; font-weight: 800; }
+    #helpSheet li span span { white-space: nowrap; }
+    #helpSheet li span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; } /* 「全票」不拆成兩行 */
     #helpSheet p { margin-top: 10px; font-size: 1rem; line-height: 1.6; color: var(--ink-secondary); }
     html body #mainContainer #tab-tickets .how-btn { width: 100%; min-height: 56px; border-radius: 28px !important; background: #fff !important; color: #111 !important; font-size: 1.125rem; font-weight: 700; box-shadow: var(--lift) !important; }
     @media (max-height: 640px) { html body #mainContainer #card { padding: 10px 20px 12px; border-radius: 28px; } #card .tp, html body #mainContainer #card .code { min-height: 50px; } #card .way { font-size: 1.375rem; } #card .way small { font-size: .9375rem; line-height: 1.4; } #card dl, #card ol, #card .near { margin-top: 8px; padding-top: 6px; } #card dt { line-height: 1.4; } #card dd { font-size: 1.125rem; line-height: 1.4; } #card ol { font-size: 1rem; line-height: 1.5; } #card .act { padding-top: 8px; } html body #mainContainer #card .act button { min-height: 48px; } }
@@ -656,6 +659,17 @@
     #card dl.n2 dd { white-space: normal; }
     #mainContainer > #syncBar, #mainContainer > #tripTools { display: none !important; } /* 還沒搬進行程面板前不顯示，載入時才不會閃 */
     #syncSheet { border-radius: 34px 34px 0 0; }
+    /* 比例：以 iPhone Safari 上下工具列都在時的 393x640 為準，外框貼著內容，不留大塊空白 */
+    body { min-height: 100vh; min-height: 100dvh; }
+    html body #bottomNav button, html body #bottomNav button[aria-current="page"] { min-height: 50px; }
+    html body #mainContainer #tab-tickets, html body #mainContainer #tab-cards { margin-top: 14px; }
+    html body #mainContainer #flashcardListContainer > .soft-card { min-height: 60px; padding: 13px 20px !important; border-radius: 24px !important; }
+    #flashcardListContainer b { font-size: 1.1875rem; } #flashcardListContainer small { margin-top: 0; font-size: .9375rem; }
+    html body #mainContainer #tab-tickets .soft-card { padding: 10px 20px 8px !important; } html body #mainContainer #ticketsContainer > * { margin-bottom: 12px !important; }
+    html body #mainContainer #ticketsContainer article > * + * { margin-top: 4px !important; }
+    html body #mainContainer #ticketsContainer article > div:nth-child(2) { padding-top: 0 !important; padding-bottom: 10px !important; } html body #mainContainer #ticketsContainer article > div:nth-child(2) > * + * { margin-top: 2px; }
+    html body #mainContainer #ticketsContainer article > button.w-full { min-height: 48px; padding-top: 6px !important; }
+    @media (max-height: 740px) { #card .code .hero { font-size: min(3rem, 12.4vw); } html body #mainContainer #card .code, #card .tp { min-height: 54px; } #card .hero:not(.is-text) { font-size: min(3.25rem, 13.4vw); } }
     /* 液態玻璃：所有浮動層共用這一條。數值直接寫，舊版 iOS 的 -webkit-backdrop-filter 不吃 CSS 變數 */
     html body #mainContainer #card, html body #bottomNav, html body #mainContainer #tab-tickets .soft-card, html body #mainContainer #tab-cards .soft-card, html body #syncSheet, html body #helpSheet, html body #roomModal .modal-card {
       background: rgba(255, 255, 255, .68) !important; -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
@@ -2560,9 +2574,9 @@
     function openHelp() {
       const isVi = state.lang === 'vi', d = document.getElementById('helpSheet');
       d.innerHTML = `<div class="hh"><h2>${isVi ? 'Lấy vé ở 7-ELEVEN' : '7-ELEVEN 取票'}</h2><button type="button" onclick="helpSheet.close()" aria-label="${isVi ? 'Đóng' : '關閉'}">${IC_X}</button></div>
-        <ol>${PICKUP.steps.map((h, i) => `<li><b>${h.mark || i + 1}</b><span>${isVi ? h.vi : h.zh}</span></li>`).join('')}</ol>
+        <div class="hb"><ol>${PICKUP.steps.map((h, i) => `<li><b>${h.mark || i + 1}</b><span>${isVi ? h.vi.replace(/"[^"]+"/, '<span>$&</span>') : h.zh}</span></li>`).join('')}</ol>
         <video class="ibon-video" controls muted playsinline preload="none" poster="ibon.jpg" src="ibon.mp4" aria-label="${isVi ? 'Video thao tác máy ibon' : 'ibon 取票操作影片'}"></video>
-        <p>${isVi ? 'Video dừng ở bước nhập số hộ chiếu. Sau đó nhập <b>mã đặt vé</b>.' : '影片到輸入護照號碼為止，接著輸入<b>訂票代碼</b>'}</p>`;
+        <p>${isVi ? 'Video dừng ở bước nhập số hộ chiếu. Sau đó nhập <b>mã đặt vé</b>.' : '影片到輸入護照號碼為止，接著輸入<b>訂票代碼</b>'}</p></div>`;
       d.showModal();
     }
 
