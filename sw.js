@@ -1,6 +1,6 @@
 // 離線可開：先抓網路上的最新版，抓不到（或 3 秒沒回應）就用手機裡存的那份。
 // 行程資料在網址 # 後面，瀏覽器不會送到這裡，所以快取裡沒有車票或訂票代碼。
-const CACHE = 'guide-v1';
+const CACHE = 'guide-v2';
 const FILES = ['./', 'ibon.jpg']; // ponytail: 影片 2 MB 不存，離線看文字步驟；要存得另外處理分段讀取
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

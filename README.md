@@ -6,13 +6,31 @@
 
 線上版（範例資料）：https://amberyehhh.github.io/taipei-guide/
 
+## ✨ UI/UX 設計重構與產品思考 (Design Refactor & Product Thinking)
+
+本次全面改版要解決的是**不識中文的越南籍旅客獨自搭台鐵時的認知負荷**：在月台趕車、手上提著行李，沒有餘裕讀滿版的雙語資訊。介面從車站指示牌風格改為黑白灰，並由同一隻小黑貓帶著使用者走完每一步。
+
+* **資訊減法與單語化降噪 (Cognitive Load Reduction)**：預設模式下，操作按鈕與設定彈窗只顯示**越南文**，行高依上下重音符號調整。**繁體中文**只留在站名比對、車次、全螢幕問路卡與 SOS，供出示給台灣人看。
+* **實體票券視覺階層與情感化設計 (Tactile Hierarchy & Emotional UX)**：冷灰白底（`#EFEFEF`）搭配半透明的白色玻璃票卡與純白主按鈕（`#FFFFFF`），文字為黑色（`#111111`）。整個介面的按鈕只有 `SOS` 是紅色（`#C93B3B`）。同一隻 3D 小黑貓出現在「取票、區間車、自強號、車上、出站」五個步驟。
+* **情境防呆與離線優先架構 (Contextual Safety & Offline-First)**：`SOS` 點了直接出現，沒有進場動畫；連按主按鈕只會前進一步。維持零建置的單一 `index.html`，純函式有單元測試（`node test/run.mjs`）。連網開過一次後，Service Worker（`sw.js`）讓路線、車票、問路與 SOS 在斷網時照常打開；取票影片與家人同步仍需要網路。
+
+### English Summary
+
+* **Monolingual Noise Reduction**: Removed the bilingual slash labels from UI controls. The default interface is **Vietnamese-only**, with line heights tuned for diacritics. **Traditional Chinese** is reserved for station matching, train numbers, full-screen cards shown to staff, and SOS.
+* **Tactile Ticket Hierarchy & Emotional UX**: An off-white canvas (`#EFEFEF`) carries translucent white glass ticket cards and a single white primary button (`#FFFFFF`) with black text (`#111111`). `SOS` is the only red button (`#C93B3B`). The same 3D black cat appears in all five steps.
+* **Contextual Safety & Offline-First**: SOS opens with no entrance animation, and rapid taps on the primary button advance only one step. The app stays a zero-build single file with unit tests (`node test/run.mjs`). After one online visit, the Service Worker (`sw.js`) keeps the route, tickets, phrase cards and SOS available offline. The pickup video and family sync still need a connection.
+
+<!-- 改版後截圖放這裡：取票、上車、出站、SOS -->
+
+### v1 畫面
+
 | 路線 | 下車提醒 | 問路卡 | SOS |
 |---|---|---|---|
 | ![路線](docs/1-route.png) | ![下車提醒](docs/2-get-off.png) | ![問路卡](docs/3-cards.png) | ![SOS](docs/4-sos.png) |
 
 ## 版本紀錄
 
-| v1（線上版） | v2 | v3 | v4 |
+| v1 | v2 | v3 | v4 |
 | --- | --- | --- | --- |
 | ![v1 車票頁](docs/version-v1.png) | ![v2 取票步驟](docs/version-v2.png) | ![v3 問路面板](docs/version-v3.png) | ![v4 墨綠版](docs/version-v4.png) |
 | 2026-12-14 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
@@ -47,7 +65,7 @@
 
 **[v10](https://github.com/amberyehhh/taipei-guide/tree/v10.0/v10)**：v9 每一步有四到六個欄位要讀。改成一張白色票卡，上面一個大字，虛線下最多三項資訊。每一步的小黑貓姿勢不同，從票卡上緣探出來；換步驟時舊票抽走、新票滑入。
 
-v2 起的版本都還沒上線，也還沒在實體手機上測試。v4 到 v10 是用範例資料做的畫面原型。以下各節說明的是 v1。
+目前的線上版是 2026-12-28 的改版，也就是最上方介紹的版本；v2 到 v10 是過程中的原型，沒有上線。以下各節寫於 v1，與現況不同之處另外標明。線上版還沒在實體手機上測試。
 
 ## 背景
 
@@ -90,12 +108,12 @@ flowchart TD
 - **車票**：顯示車次、座位、訂票代碼，附 7-ELEVEN 取票步驟與 ibon 操作影片。已取票的車票改顯示提示，可隨時切回。
 - **下車提醒**：搭乘自強號後，頁面顯示下車時間與大字站名比對（板橋 → 臺北）。
 - **問路卡**：23 句中文常用句，分為車票、月台、車上、找路四組。點選後全螢幕放大並以中文朗讀。車次與車廂號依車票自動帶入。
-- **SOS**：全螢幕顯示「我迷路了，請幫我聯絡家人」與完整說明。
+- **SOS**：全螢幕顯示「我迷路了，請幫我跟家人說這裡是哪裡」，附目前車次與開啟 Zalo 的按鈕。
 - **雙語切換**：越南文為預設，中文供對方閱讀。
 
 ## 使用
 
-公開網址顯示**範例資料**（車次、座位、代碼均為虛構），日期與房號欄位標示「範例」，且不會連線同步。
+公開網址顯示**範例資料**（車次、座位、代碼均為虛構），左上角標示「Dữ liệu mẫu」（範例資料），且不會連線同步。
 
 真實行程不放在本 repo。以本機檔案描述行程，再產生專屬連結：
 
@@ -143,7 +161,7 @@ node tools/make-link.mjs trip.local.json https://amberyehhh.github.io/taipei-gui
 - 理由：查找快速，展示給對方時字體足夠大。
 - 捨棄：整句全部展開；依路段分組（四條路線的句子合併去重後，依路段分組會遺漏句子）。
 
-**視覺採車站指示牌風格**
+**視覺採車站指示牌風格**（v1；改版後換成黑白灰與小黑貓，見最上方）
 - 選擇：白底、藍色路線、細線清單，每個畫面一個主要按鈕。
 - 理由：粉彩與貼紙風格試作後，使用者認為有 AI 生成感。
 - 捨棄：吉祥物、積分顯示、漸層、色塊堆疊。
@@ -151,7 +169,7 @@ node tools/make-link.mjs trip.local.json https://amberyehhh.github.io/taipei-gui
 **單一 HTML，不用框架**
 - 選擇：原生 JS 寫在一個 HTML 檔，樣式與動畫套件都內嵌。
 - 理由：使用者在外面用行動網路，離線時只要快取這一頁和一張圖就能打開；檔案也能直接傳給家人。
-- 代價：`index.html` 約 290 KB、兩千多行，改一處要在同一個檔案裡找。下一步是把規則、同步、畫面拆成不同檔案。
+- 代價：`index.html` 約 860 KB（含內嵌圖片）、將近三千行，改一處要在同一個檔案裡找。下一步是把規則、同步、畫面拆成不同檔案。
 - 捨棄：React 或 Vue（要多一套建置流程，畫面只有三個分頁加一個 SOS）。
 
 **同步用 ntfy.sh，不自建後端**

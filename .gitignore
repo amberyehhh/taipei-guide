@@ -3,3 +3,9 @@ trip.local.json
 .DS_Store
 .env
 .env.*
+
+# 改版草稿與筆記，只留在本機
+/mockups/
+/assets/
+/UI_NOTES.md
+/screenshots/
