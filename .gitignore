@@ -6,6 +6,7 @@ trip.local.json
 
 # 改版草稿與筆記，只留在本機
 /mockups/
-/assets/
+/assets/*
+!/assets/scene/
 /UI_NOTES.md
 /screenshots/

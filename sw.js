@@ -1,8 +1,9 @@
 // 離線可開：先抓網路上的最新版，抓不到（或 3 秒沒回應）就用手機裡存的那份。
 // 行程資料在網址 # 後面，瀏覽器不會送到這裡，所以快取裡沒有車票或訂票代碼。
-// 改了 voice.json 或 ibon.jpg 要把版本號加一，手機才會重抓
-const CACHE = 'guide-v3';
-const FILES = ['./', 'ibon.jpg', 'voice.json']; // ponytail: 影片 2 MB 不存，離線看文字步驟；要存得另外處理分段讀取
+// 改了 voice.json、ibon.jpg 或場景圖要把版本號加一，手機才會重抓
+const CACHE = 'guide-v4';
+const SCENE = ['g-a', 'g-b', 'g-ar', 'g-br', 'g-a-left', 'g-a-right', 'g-ah', 'g-ah-left', 'g-ah-right', 'g-b-left', 'g-b-right', 'b-seat', 'b-seatH', 'b-exit', 'c1', 'c2', 'c3', 'c4', 'pt', 'ph', 'c0'].map(n => `assets/scene/${n}.webp`);
+const FILES = ['./', 'ibon.jpg', 'voice.json', ...SCENE]; // ponytail: 影片 2 MB 不存，離線看文字步驟；要存得另外處理分段讀取
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => e.waitUntil(
@@ -34,5 +35,5 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') {
     // 只處理指南本身，同網域的其他頁面不管
     if (u.pathname === new URL('./', self.registration.scope).pathname || u.pathname.endsWith('/index.html')) e.respondWith(page(e.request));
-  } else if (FONTS.includes(u.hostname) || /\/(ibon\.jpg|voice\.json)$/.test(u.pathname)) e.respondWith(saved(e.request));
+  } else if (FONTS.includes(u.hostname) || /\/(ibon\.jpg|voice\.json|assets\/scene\/[\w-]+\.webp)$/.test(u.pathname)) e.respondWith(saved(e.request));
 });
