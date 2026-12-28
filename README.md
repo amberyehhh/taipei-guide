@@ -20,13 +20,19 @@
 * **Tactile Ticket Hierarchy & Emotional UX**: An off-white canvas (`#EFEFEF`) carries translucent white glass ticket cards and a single white primary button (`#FFFFFF`) with black text (`#111111`). `SOS` is the only red button (`#C93B3B`). The same 3D black cat appears in all five steps.
 * **Contextual Safety & Offline-First**: SOS opens with no entrance animation, and rapid taps on the primary button advance only one step. The app stays a zero-build single file with unit tests (`node test/run.mjs`). After one online visit, the Service Worker (`sw.js`) keeps the route, tickets, phrase cards and SOS available offline. The pickup video and family sync still need a connection.
 
-<!-- 改版後截圖放這裡：取票、上車、出站、SOS -->
+### 新版：液態玻璃設計
 
-### v1 畫面
+| 主行程票卡 | 取票教學彈窗 | 全螢幕問路卡 | SOS 求助 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/01-main-card.png" width="200" alt="主行程票卡：09:00 臺南到臺北，5 車 10 號"> | <img src="docs/images/02-ticket-guide.png" width="200" alt="7-ELEVEN 取票教學的玻璃彈窗，附操作影片"> | <img src="docs/images/03-show-card.png" width="200" alt="全螢幕中文問路卡，出示給站務員看"> | <img src="docs/images/04-sos.png" width="200" alt="SOS 求助頁，大字寫著我迷路了"> |
+
+截圖均為範例資料。
+
+### 舊版：v1 車站牌風格
 
 | 路線 | 下車提醒 | 問路卡 | SOS |
-|---|---|---|---|
-| ![路線](docs/1-route.png) | ![下車提醒](docs/2-get-off.png) | ![問路卡](docs/3-cards.png) | ![SOS](docs/4-sos.png) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/1-route.png" width="200" alt="v1 路線"> | <img src="docs/2-get-off.png" width="200" alt="v1 下車提醒"> | <img src="docs/3-cards.png" width="200" alt="v1 問路卡"> | <img src="docs/4-sos.png" width="200" alt="v1 SOS"> |
 
 ## 版本紀錄
 
@@ -65,7 +71,7 @@
 
 **[v10](https://github.com/amberyehhh/taipei-guide/tree/v10.0/v10)**：v9 每一步有四到六個欄位要讀。改成一張白色票卡，上面一個大字，虛線下最多三項資訊。每一步的小黑貓姿勢不同，從票卡上緣探出來；換步驟時舊票抽走、新票滑入。
 
-目前的線上版是 2026-12-28 的改版，也就是最上方介紹的版本；v2 到 v10 是過程中的原型，沒有上線。以下各節寫於 v1，與現況不同之處另外標明。線上版還沒在實體手機上測試。
+目前的線上版是 2026-12-28 的改版，也就是最上方介紹的版本；v2 到 v10 是過程中的原型，沒有上線。以下各節寫於 v1，與現況不同之處另外標明。線上版已在 iPhone 實機（Safari）檢查畫面與操作；問路卡的中文朗讀在實機上沒有聲音，修正中。
 
 ## 背景
 
@@ -221,8 +227,11 @@ node test/run.mjs     # 純函式測試，不需安裝套件
 - 文字對比掃描 0 筆不合格（為改版前執行，之後新增的元件未重跑）。
 - 寬度 320、375、768 px 無橫向捲動。
 - iOS 模擬器 Safari 版面正常（為改版前執行）。
+- 改版後的畫面與操作已在 iPhone 實機（Safari）檢查（2026-12-28）。
 
-未驗證：實體手機的震動與朗讀音質、飛航模式、戶外強光下的可讀性、重構後的 iOS Safari。
+已知問題：問路卡的中文朗讀在 iPhone 實機上沒有聲音，修正中。
+
+未驗證：實體手機的震動、飛航模式、戶外強光下的可讀性。
 
 ## 成果
 
