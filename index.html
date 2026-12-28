@@ -31,11 +31,6 @@
     .speech-btn:active {
       transform: scale(0.98);
     }
-    .tts-active {
-      background-color: #FBEDEB !important;
-      color: #6B4E00 !important;
-      box-shadow: 0 0 0 4px rgba(50, 111, 153, .25);
-    }
     .card-active {
       border: 3px solid var(--rule);
     }
@@ -824,7 +819,7 @@
       <div class="modal-act">
       <button onclick="replayModalAudio(this)" class="w-full min-h-12 pr-1 rounded-full bg-[#0B4F9C] text-white font-extrabold text-sm flex items-center justify-center gap-2">
         <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-        <span id="modalSpeakLabel">Nghe lại</span>
+        <span id="modalSpeakLabel">Nghe</span>
       </button>
         <a id="zaloBtn" href="https://zalo.me/" target="_blank" rel="noopener noreferrer"></a>
       </div>
@@ -1732,6 +1727,7 @@
       m.querySelector('[data-autofocus]')?.focus();
     }
     function closeModalEl(id) {
+      stopVoice(); // 按 ✕、點旁邊、手機返回都走這裡，關掉就不再出聲
       document.getElementById(id).classList.remove('is-open');
       MODAL_BG.forEach(q => document.querySelector(q)?.removeAttribute('inert'));
       lastFocusEl?.focus?.();
@@ -2032,14 +2028,18 @@
       const parts = text.split(/(\d+)/).flatMap(x => /^\d+$/.test(x) ? [...x] : [x.trim()]).filter(Boolean);
       return parts.every(x => voices[x]) ? parts : null;
     }
-    function speakChinese(text, btnEl) {
-      const run = ++voiceRun;
+    function stopVoice() {
+      voiceRun++;
       document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+      voicePlayer.pause();
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+    }
+    function speakChinese(text, btnEl) {
+      stopVoice();
+      const run = voiceRun;
       if (btnEl) btnEl.classList.add('tts-active');
       const done = () => { if (run === voiceRun && btnEl) btnEl.classList.remove('tts-active'); };
       setTimeout(done, 20000);
-      voicePlayer.pause();
-      try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
       const synth = () => {
         if (run !== voiceRun) return;
         try {
@@ -2075,7 +2075,6 @@
       const step = JOURNEY_DATA[state.direction].steps[stepIdx];
       if (!step || !step.phrases || !step.phrases[pIdx]) return;
       const p = step.phrases[pIdx];
-      speakChinese(p.zh, btnEl);
       openFlashcardModal(p.zh, p.vi);
     }
 
@@ -2083,7 +2082,6 @@
       const step = JOURNEY_DATA[state.direction].steps[stepIdx];
       if (!step || !step[phraseKey]) return;
       const p = step[phraseKey];
-      speakChinese(p.zh, btnEl);
       openFlashcardModal(p.zh, p.vi);
     }
 
@@ -2091,7 +2089,6 @@
       const all = getCurrentFlashcards();
       const item = all[idx];
       if (!item) return;
-      speakChinese(item.zh, btnEl);
       openFlashcardModal(item.zh, item.vi);
     }
 
@@ -2127,7 +2124,7 @@
       document.getElementById('modalZhText').classList.toggle('is-long', zh.length > 34);
       const v = state.lang === 'vi';
       document.getElementById('modalBadge').textContent = '請出示給工作人員'; // 給台灣人看的，兩種語言都用中文
-      document.getElementById('modalSpeakLabel').textContent = v ? 'Nghe lại' : '再次播放';
+      document.getElementById('modalSpeakLabel').textContent = sos ? (v ? 'Nghe lại' : '再次播放') : (v ? 'Nghe' : '播放'); // 問路卡按了才播；SOS 打開就播
       document.getElementById('zaloBtn').textContent = v ? 'Mở Zalo' : '打開 Zalo';
       document.querySelector('#flashcardModal [data-autofocus]').setAttribute('aria-label', v ? 'Đóng' : '關閉');
       openModalEl('flashcardModal');
@@ -2745,7 +2742,6 @@
 
     function playPickupPhrase(idx, btnEl) {
       const p = PICKUP.phrases[idx];
-      speakChinese(p.zh, btnEl);
       openFlashcardModal(p.zh, p.vi);
     }
 
