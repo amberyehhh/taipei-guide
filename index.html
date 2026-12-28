@@ -1991,22 +1991,56 @@
       if (isSos(m)) setTimeout(renderSync, 3100);
     }
 
+    // 中文語音用錄好的音檔（voice.json：文字 → base64），因為 iPhone 實機的 speechSynthesis 沒有聲音；沒有音檔的句子才退回手機語音。
+    // 改了問路句要重跑 node tools/voice.mjs
+    const voicePlayer = new Audio();
+    let voices = null, voiceRun = 0;
+    const voicesReady = location.protocol.startsWith('http')
+      ? fetch('voice.json').then(r => r.ok ? r.json() : null).then(v => { voices = v; }).catch(() => {}) : Promise.resolve();
+    // 車次不錄成整句（repo 公開），拆成「前半＋一個個數字＋後半」接著播
+    function voiceParts(text) {
+      if (!voices) return null;
+      if (voices[text]) return [text];
+      const parts = text.split(/(\d+)/).flatMap(x => /^\d+$/.test(x) ? [...x] : [x.trim()]).filter(Boolean);
+      return parts.every(x => voices[x]) ? parts : null;
+    }
     function speakChinese(text, btnEl) {
-      if (btnEl) {
-        document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
-        btnEl.classList.add('tts-active');
-        setTimeout(() => btnEl.classList.remove('tts-active'), 6000);
-      }
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
+      const run = ++voiceRun;
+      document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+      if (btnEl) btnEl.classList.add('tts-active');
+      const done = () => { if (run === voiceRun && btnEl) btnEl.classList.remove('tts-active'); };
+      setTimeout(done, 20000);
+      voicePlayer.pause();
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+      const synth = () => {
+        if (run !== voiceRun) return;
+        try {
+          if (!('speechSynthesis' in window)) throw 0;
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'zh-TW';
           utter.rate = 0.92;
-          utter.onend = () => btnEl && btnEl.classList.remove('tts-active');
+          utter.onend = utter.onerror = done;
           window.speechSynthesis.speak(utter);
-        } else showToast(state.lang === 'vi' ? 'Máy không phát được tiếng. Hãy đưa chữ cho nhân viên xem.' : '手機無法播放，請把字給站務員看');
-      } catch (e) {}
+        } catch (e) {
+          done();
+          showToast(state.lang === 'vi' ? 'Máy không phát được tiếng. Hãy đưa chữ cho nhân viên xem.' : '手機無法播放，請把字給站務員看');
+        }
+      };
+      const start = () => {
+        if (run !== voiceRun) return;
+        const parts = voiceParts(text);
+        if (!parts) return synth();
+        const next = i => {
+          if (run !== voiceRun) return;
+          if (i === parts.length) return done();
+          voicePlayer.onended = () => next(i + 1);
+          voicePlayer.src = 'data:audio/mp4;base64,' + voices[parts[i]];
+          voicePlayer.play().catch(synth); // 被下一句打斷時 run 已經變了，synth 不會動作
+        };
+        next(0);
+      };
+      // 載好了就在點擊當下直接播，iPhone 不接受隔太久才播
+      if (voices) start(); else voicesReady.then(start);
     }
 
     function playStepPhrase(stepIdx, pIdx, btnEl, showStaffBadge = false) {
