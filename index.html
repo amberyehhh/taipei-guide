@@ -474,12 +474,15 @@
     #langBtn span { position: relative; z-index: 0; display: grid; place-items: center; min-width: 44px; height: 36px; padding: 0 8px; margin-top: -6px; border-radius: 18px; background: #E1E3E6; color: #55555A; font-size: .9375rem; font-weight: 600; }
     #langBtn span + span { margin-left: -6px; }
     #langBtn .on { z-index: 1; margin-top: 4px; background: #fff; color: #111; font-weight: 700; box-shadow: 0 3px 10px rgba(17, 17, 17, .14); }
+    /* 對話泡泡的小尾巴，左右各朝外；顏色跟著泡泡走 */
+    #langBtn span::after { content: ''; position: absolute; z-index: -1; left: 7px; bottom: -4px; width: 14px; height: 12px; background: inherit; clip-path: polygon(0 100%, 20% 0, 100% 40%); }
+    #langBtn span + span::after { left: auto; right: 7px; transform: scaleX(-1); }
     html body #mainContainer header #sosBtn { min-width: 64px; border-radius: 22px !important; font-weight: 700; }
     #stepDots { gap: 8px; margin: 10px 0 8px; }
     #stepDots i { flex: 1; height: 3px; margin: 0 !important; border-radius: 2px; background: rgba(17, 17, 17, .12); }
     #stepDots i.on { background: #111; }
     /* 底欄：懸浮毛玻璃，只留文字 */
-    html body #bottomNav { left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); max-width: 26rem; margin: 0 auto; padding: 0; border: 0 !important; border-radius: 30px; }
+    html body #bottomNav { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 26rem; margin: 0 auto; padding: 0; border: 0 !important; border-radius: 30px; }
     html body #bottomNav > div { padding: 5px; gap: 4px; }
     html body #bottomNav button { min-height: 50px; padding: 0 4px; border-radius: 25px !important; color: var(--ink-secondary); font-size: 1rem; font-weight: 600; }
     html body #bottomNav button span { display: block; font-size: inherit; line-height: 1.5; white-space: nowrap; }
@@ -533,7 +536,7 @@
     /* 行程面板 */
     /* ==== 草72 定案・第 2 階段：路線頁一次一步，上面場景、下面票卡 ==== */
     #goalLine, #tripName { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); display: block !important; }
-    body[data-tab="journey"] #mainContainer { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(72px + max(10px, env(safe-area-inset-bottom))) !important; }
+    body[data-tab="journey"] #mainContainer { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(72px + max(12px, env(safe-area-inset-bottom))) !important; }
     html body[data-tab="journey"] { padding-bottom: 0 !important; margin-bottom: 0 !important; }
     html body #mainContainer #tab-journey:not(.hidden) { flex: 1; display: flex; flex-direction: column; margin: 0 !important; }
     #scene { position: relative; flex: 1 1 0; --dip: 44px; min-height: 132px; margin: 0 -16px calc(-26px - var(--dip)) !important; /* 場景墊到玻璃票卡底下，才透得出東西 */ overflow: hidden; container-type: size; }
@@ -542,8 +545,11 @@
     #scene .sc { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
     #scene .sc.on { opacity: 1; visibility: visible; }
     #scene img { display: block; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    #scene .ob { position: absolute; left: 50%; bottom: 0; width: min(92cqw, 460px, calc(100cqh * var(--r))); aspect-ratio: var(--r); transform: translateX(-50%); }
-    #scene .ob.tall { width: min(84cqw, 460px, calc(100cqh * var(--r))); }
+    /* 場景比圖高時往上移，上下留白才平均；底座露出來後還有剩，就上下各分一半，不全堆在圖上面。--top 留給頂部的完成提示，直放手機才留，很矮的手機先顧圖 */
+    #scene .ob { --h: calc(100cqh - var(--top, 0px)); --w: min(92cqw, 460px, calc(var(--h) * var(--r))); position: absolute; left: 50%; bottom: calc(clamp(0px, calc((var(--h) - var(--w) / var(--r)) / 2), calc(var(--dip) + 20px)) + max(0px, calc((100cqh - var(--w) / var(--r) - var(--dip) - 56px) / 2))); width: var(--w); aspect-ratio: var(--r); transform: translateX(-50%); background: var(--bgc); }
+    #scene .ob.tall { --w: min(84cqw, 460px, calc(var(--h) * var(--r))); }
+    @media (min-height: 481px) and (max-width: 600px) { #scene .ob { --top: clamp(0px, calc(100cqh - 180px), 36px); } }
+    #scene .ob .bgp, #scene .ob .bs img { mix-blend-mode: multiply; } /* 去背圖的底座旁有一圈比底色白的影子，疊色後就看不到 */
     #scene .bgp { width: 100%; height: 100%; }
     #scene .bs, #scene .mv { position: absolute; inset: 0; pointer-events: none; }
     #scene .bs img, #scene .mv > img, #scene .mv > span, #scene .lit { position: absolute; max-width: none; }
@@ -564,7 +570,7 @@
     #scene .cat[data-m="sleep"] .z { animation: catz 2.6s infinite; } #scene .cat[data-m="sleep"] .z + .z { animation-delay: 1.3s; }
     @keyframes catz { 0% { opacity: 0; transform: translate(-12px, 18px) scale(.6); } 40% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -22px) scale(1.15); } }
     /* 車台 */
-    #scene .sc[data-s="ped"] { bottom: var(--dip); --lab: 92px; --s: min(90cqw, 420px, calc((100cqh - var(--dip) - 56px - var(--lab)) / .802)); }
+    #scene .sc[data-s="ped"] { --gap: max(0px, calc((100cqh - var(--dip) - 56px - var(--lab) - .802 * var(--s)) / 2)); top: var(--gap); bottom: calc(var(--dip) + var(--gap)); /* 高螢幕多的空間上下平分，泡泡才會跟著貓 */ --lab: 92px; --s: min(90cqw, 420px, calc((100cqh - var(--dip) - 56px - var(--lab)) / .802)); }
     #scene .sc[data-s="ped"]:not(.first) { --lab: 34px; }
     #scene .car { position: absolute; left: calc(50% - var(--s) / 2); bottom: calc(var(--lab) - .073 * var(--s)); width: var(--s); height: var(--s); background: var(--bgc); isolation: isolate; transition: transform .55s cubic-bezier(.2, .75, .2, 1), opacity .4s; }
     #scene .car > img { width: 100%; height: 100%; mix-blend-mode: multiply; }
@@ -593,7 +599,6 @@
     /* 票卡 */
     #cardsContainer { position: relative; z-index: 2; margin: 0 !important; }
     html body #mainContainer #card { padding: 20px 24px 18px; border-radius: 34px; color: #111; }
-    @media (min-height: 700px) { html body #mainContainer #card { display: flex; flex-direction: column; min-height: 320px; } html body #mainContainer #card .act { margin-top: auto; } }
     #card .tp { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; }
     #card .hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-weight: 800; font-size: min(3.75rem, 15.4vw); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     #card .hero.is-text { font-size: min(2.5rem, 10.2vw); line-height: 1.35; letter-spacing: 0; }
@@ -609,7 +614,14 @@
     #card .what { margin: 2px 0 0; font-size: 1.375rem; font-weight: 700; line-height: 1.5; }
     #card .way { display: flex; gap: 18px; margin-top: 4px; font-size: 1.625rem; line-height: 1.4; }
     #card .way b { font-weight: 700; } #card .way i { font-style: normal; font-weight: 400; color: var(--ink-secondary); }
+    #card .way b { white-space: nowrap; }
     #card .way small { display: block; font-size: 1rem; font-weight: 500; line-height: 1.5; color: var(--ink-secondary); }
+    /* 越南文站名跟中文同一行，不獨佔一行；中文時隱形留位，換語言站名不會左右跳，箭頭往左移到兩站中間。站名太長（.two）或手機太窄才上下兩行 */
+    @media (min-width: 360px) {
+      #card .way:not(.two):has(small) { gap: 0 10px; align-items: baseline; }
+      #card .way:not(.two) small { display: inline; margin-left: 6px; }
+      #card .way:not(.two):has(.keep) i { transform: translateX(-2rem); }
+    }
     #card.in > :not(.act) { animation: cardIn .36s cubic-bezier(.2, .75, .2, 1) backwards; } #card.in > :nth-child(2) { animation-delay: .04s; } #card.in > :nth-child(3):not(.act) { animation-delay: .08s; }
     @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
     #card .tp { flex-wrap: wrap; } #card dd { overflow-wrap: anywhere; }
@@ -619,6 +631,9 @@
     #card dt { font-size: .9375rem; line-height: 1.5; color: var(--ink-secondary); } #card dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
     html body #mainContainer #card dd > a, html body #mainContainer #card dd > button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -7px 0; padding: 0; background: none !important; box-shadow: none !important; font-size: inherit; font-weight: 700; text-decoration: none; }
     #card dd svg { width: 18px; height: 18px; }
+    /* 可以點的欄位值加一層很淡的底，文字仍對齊欄位左緣；點擊範圍維持 44px */
+    #card dd > a, #card dd > button { position: relative; isolation: isolate; } #card dd > a::before, #card dd > button::before { content: ''; position: absolute; z-index: -1; inset: 6px -8px; border-radius: 8px; background: rgba(17, 17, 17, .05); }
+    @media (max-width: 350px) { #card dd > a::before, #card dd > button::before { inset: 6px -3px; } }
     #card .near { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 1.375rem; font-weight: 700; line-height: 1.5; }
     #card ol { margin: 12px 0 0; padding: 10px 0 0 0; border-top: 1px solid var(--hairline); list-style: none; font-size: 1.125rem; font-weight: 600; line-height: 1.65; }
     #card .act { display: grid; grid-template-columns: 1fr 1.8fr; gap: 12px; padding-top: 16px; } #card .act.one { grid-template-columns: 1fr; }
@@ -631,7 +646,7 @@
     #stepDots i { position: relative; overflow: hidden; } #stepDots i.on { background: rgba(17, 17, 17, .12); }
     #stepDots i::after { content: ''; position: absolute; inset: 0; background: #111; transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.3, 0, .2, 1); } #stepDots i.on::after { transform: none; }
     /* 提示移到頂部，不蓋住票卡的按鈕 */
-    html body[data-tab="journey"] #toastBanner, html body[data-tab="journey"].has-undo #toastBanner { top: calc(96px + env(safe-area-inset-top)) !important; bottom: auto; }
+    html body[data-tab="journey"] #toastBanner, html body[data-tab="journey"].has-undo #toastBanner { top: calc(78px + env(safe-area-inset-top)) !important; bottom: auto; }
     #toastBanner #toastText, html body #toastBanner #toastAction { font-size: 1rem; line-height: 1.4; }
     html body #syncSheet *::before { content: none !important; }
     html body #syncSheet #resetBtn { min-height: 48px; border-radius: 24px; text-align: center; text-decoration: none; font-size: 1rem; }
@@ -669,7 +684,15 @@
     html body #mainContainer #ticketsContainer article > * + * { margin-top: 4px !important; }
     html body #mainContainer #ticketsContainer article > div:nth-child(2) { padding-top: 0 !important; padding-bottom: 10px !important; } html body #mainContainer #ticketsContainer article > div:nth-child(2) > * + * { margin-top: 2px; }
     html body #mainContainer #ticketsContainer article > button.w-full { min-height: 48px; padding-top: 6px !important; }
-    @media (max-height: 740px) { #card .code .hero { font-size: min(3rem, 12.4vw); } html body #mainContainer #card .code, #card .tp { min-height: 54px; } #card .hero:not(.is-text) { font-size: min(3.25rem, 13.4vw); } }
+    /* 矮的直放手機（iPhone Safari 上下工具列都在時約 647px）：卡片用小一級的字和間距，把高度讓給場景；可點的都還有 44px 以上 */
+    @media (min-width: 351px) and (max-width: 600px) and (min-height: 481px) and (max-height: 740px) {
+      html body #mainContainer #card { padding: 10px 20px 12px; border-radius: 28px; }
+      html body #mainContainer #card .code, #card .tp { min-height: 46px; } html body #mainContainer #card .side { min-height: 44px; font-size: 1rem; }
+      #card .hero:not(.is-text), #card .code .hero { font-size: min(2.625rem, 11vw); } #card .hero.is-text { font-size: min(2rem, 8.4vw); } #card .hero.is-text.is-long { font-size: min(1.75rem, 7.4vw); } #card .hero small { font-size: 1rem; }
+      #card .way { margin-top: 0; font-size: 1.375rem; } #card .way small { font-size: .9375rem; line-height: 1.4; } #card .what { margin-top: 0; font-size: 1.1875rem; line-height: 1.4; }
+      #card dl { margin-top: 6px; padding-top: 6px; } #card ol, #card .near { margin-top: 6px; padding-top: 6px; font-size: 1.0625rem; line-height: 1.5; } #card dt { font-size: .875rem; line-height: 1.4; } #card dd { font-size: 1.125rem; line-height: 1.4; }
+      #card .act { padding-top: 12px; } html body #mainContainer #card .act button { min-height: 48px; font-size: 1.0625rem; }
+    }
     /* 液態玻璃：所有浮動層共用這一條。數值直接寫，舊版 iOS 的 -webkit-backdrop-filter 不吃 CSS 變數 */
     html body #mainContainer #card, html body #bottomNav, html body #mainContainer #tab-tickets .soft-card, html body #mainContainer #tab-cards .soft-card, html body #syncSheet, html body #helpSheet, html body #roomModal .modal-card {
       background: rgba(255, 255, 255, .68) !important; -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
@@ -683,6 +706,11 @@
     html body #syncSheet #tripTools > div { background: rgba(17, 17, 17, .07); } html body #syncSheet #resetBtn, html body #syncSheet #tripTools > button, html body #roomModal button:not([type="submit"])[class], html body #roomModal #roomCodeInput { background: #fff !important; box-shadow: var(--lift); }
     html body #syncSheet #tripTools select { background-color: #fff; box-shadow: var(--lift); }
     #tripTools > div { border-radius: 26px; } #tripTools > div button { border-radius: 22px; } #tripTools select { border-radius: 24px; }
+    /* 短提示：跟卡片同一種玻璃，會壓在圖片和文字上，所以糊掉後面、字維持深黑；寬度跟著字走，短句不折行 */
+    html body #toastBanner { width: max-content; max-width: calc(100vw - 32px); background: rgba(255, 255, 255, .42) !important; -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); color: #111 !important; border-radius: 24px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .06), 0 8px 24px rgba(17, 17, 17, .12) !important; }
+    html body #toastBanner:has(#toastAction.hidden) { padding-top: 0 !important; padding-bottom: 0 !important; }
+    html body #toastBanner #toastAction { background: rgba(17, 17, 17, .08) !important; color: #111 !important; border-radius: 22px; }
+    @media (prefers-reduced-transparency: reduce) { html body #toastBanner { background: #fff !important; } }
 </style>
 </head>
 <body data-tab="journey" class="min-h-screen pb-28 select-none">
@@ -2458,6 +2486,11 @@
     const viewing = nowAt;
 
     const VI_ST = { '永康': 'Vĩnh Khang', '臺南': 'Đài Nam', '台南': 'Đài Nam', '臺北': 'Đài Bắc', '台北': 'Đài Bắc', '沙崙': 'Sa Luân', '高鐵台南': 'Ga Cao Tốc' };
+    // 起訖站：越南文站名跟在中文旁邊。中文介面時隱形但留位置，切換語言才不會跳
+    function wayHtml(a, b, isVi) {
+      const st = s => `<b lang="zh-Hant">${s}${VI_ST[s] ? `<small lang="vi"${isVi ? '' : ' class="keep" aria-hidden="true"'}>${VI_ST[s]}</small>` : ''}</b>`;
+      return `<div class="way${(a + b).length > 4 ? ' two' : ''}">${st(a)}<i aria-hidden="true">→</i>${st(b)}</div>`;
+    }
     const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
     const IC_BIG = IC('M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'), IC_OUT = IC('M8 16L17 7M9 7h8v8'), IC_COPY = IC('M9 9h11v11H9zM5 15H4V4h11v1'), IC_X = IC('M6 6l12 12M18 6L6 18');
 
@@ -2477,8 +2510,7 @@
       const _ = (a, b) => isVi ? a : b, lg = isVi ? 'vi' : 'zh-Hant', zh = s => `<span lang="zh-Hant">${s}</span>`;
       const hero = (t, pre, post) => `<b class="hero${/[^\d:]/.test(t) ? ' is-text' : ''}${t.length > 4 && /[\u4e00-\u9fff]/.test(t) ? ' is-long' : ''}">${pre ? `<small>${pre}</small>` : ''}<span${/[\u4e00-\u9fff]/.test(t) ? ' lang="zh-Hant"' : ''}>${t}</span>${post ? `<small>${post}</small>` : ''}</b>`;
       const side = (label, act, icon) => `<button type="button" class="side" onclick="${act}">${icon || IC_BIG}<span>${label}</span></button>`;
-      const st = s => `<b lang="zh-Hant">${s}${VI_ST[s] ? `<small lang="vi"${isVi ? '' : ' class="keep" aria-hidden="true"'}>${VI_ST[s]}</small>` : ''}</b>`; // 中文時拼音隱形但留位置，切換語言才不會跳
-      const way = (a, b) => `<div class="way">${st(a)}<i aria-hidden="true">→</i>${st(b)}</div>`;
+      const way = (a, b) => wayHtml(a, b, isVi);
       const cells = L => `<dl class="n${L.length}">${L.map(c => `<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join('')}</dl>`;
       const s = x.s, t = x.t, ask = i => `playStepPhrase(${x.i}, ${i}, this)`;
       let top, body, go;
@@ -2524,7 +2556,7 @@
     function doneHtml(isVi) {
       const _ = (a, b) => isVi ? a : b, wait = getOutbox().length, out = routeBase(state.direction) === 'outbound', d = JOURNEY_DATA[state.direction];
       const note = state.demo ? '' : wait ? _(`${wait} tin chưa gửi, có mạng sẽ tự gửi`, `${wait} 則通知還沒送出，有網路會自動送`) : _('Đã báo cho người nhà', '已通知家人');
-      return `<div class="tp"><b class="hero is-text"><span>${_('Tới nơi rồi!', '到了！')}</span></b></div><div class="way" lang="zh-Hant"><b>${d.titleFrom}</b><i aria-hidden="true">→</i><b>${d.titleTo}</b></div>${note ? `<p class="what">${note}</p>` : ''}<div class="act${out ? '' : ' one'}"><button type="button" class="back" onclick="backStage()"><span>${_('Quay lại', '上一步')}</span></button>${out ? `<button type="button" class="go" onclick="setRoute('inbound', routeMode(state.direction))"><span>${_('Xem chiều về', '看回程')}</span></button>` : ''}</div>`;
+      return `<div class="tp"><b class="hero is-text"><span>${_('Tới nơi rồi!', '到了！')}</span></b></div>${wayHtml(d.titleFrom, d.titleTo, isVi)}${note ? `<p class="what">${note}</p>` : ''}<div class="act"><button type="button" class="back" onclick="backStage()"><span>${_('Quay lại', '上一步')}</span></button><button type="button" class="go" onclick="setRoute('${out ? 'inbound' : 'outbound'}', routeMode(state.direction))"><span>${out ? _('Xem chiều về', '看回程') : _('Xem chiều đi', '看去程')}</span></button></div>`;
     }
 
     const badHtml = isVi => `<div class="tp"><b class="hero is-text"><span>${isVi ? 'Link bị lỗi' : '連結壞了'}</span></b></div><p class="what">${isVi ? 'Nhờ người nhà gửi lại link' : '請家人重新傳一次連結'}</p><div class="act one"><button type="button" class="go" onclick="zaloBtn.click()"><span>${isVi ? 'Mở Zalo' : '打開 Zalo'}</span></button></div>`;

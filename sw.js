@@ -3,11 +3,16 @@
 // 改了 voice.json、ibon.jpg 或場景圖要把版本號加一，手機才會重抓
 const CACHE = 'guide-v4';
 const SCENE = ['g-a', 'g-b', 'g-ar', 'g-br', 'g-a-left', 'g-a-right', 'g-ah', 'g-ah-left', 'g-ah-right', 'g-b-left', 'g-b-right', 'b-seat', 'b-seatH', 'b-exit', 'c1', 'c2', 'c3', 'c4', 'pt', 'ph', 'c0'].map(n => `assets/scene/${n}.webp`);
-const FILES = ['./', 'ibon.jpg', 'voice.json', ...SCENE]; // ponytail: 影片 2 MB 不存，離線看文字步驟；要存得另外處理分段讀取
+const FILES = ['./', 'ibon.jpg', 'voice.json']; // ponytail: 影片 2 MB 不存，離線看文字步驟；要存得另外處理分段讀取
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())
+  caches.open(CACHE).then(async c => {
+    const get = f => new Request(f, { cache: 'reload' });
+    await c.addAll(FILES.map(get));
+    // 場景圖少一張不影響使用，不能讓整份離線內容跟著失敗；沒抓到的下次顯示時會再存
+    await Promise.all(SCENE.map(f => c.add(get(f)).catch(() => {})));
+  }).then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('guide-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
